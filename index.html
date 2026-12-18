@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>ShopVoice — RAG Store Assistant</title>
+  <meta name="description" content="A voice-enabled in-store inventory assistant for quick product discovery.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" aria-label="ShopVoice home"><span class="brand-mark">s</span><span><b>shopvoice</b><small>IN-STORE ASSISTANT</small></span></a>
+    <div class="store-switch"><span class="store-icon">⌂</span><span><b>Everyday Store</b><small>Demo location · Bengaluru</small></span><span class="chevron">⌄</span></div>
+    <p class="nav-label">WORKSPACE</p>
+    <nav class="nav-list" aria-label="Main navigation">
+      <button class="nav-item active" data-view="search"><span>⌕</span> Find a product</button>
+      <button class="nav-item" data-view="inventory"><span>▦</span> Inventory <em id="navInventoryCount">29</em></button>
+      <button class="nav-item" data-view="manager"><span>◫</span> Overview</button>
+      <button class="nav-item" data-view="guide"><span>ⓘ</span> How it works</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-note"><span class="note-dot"></span><div><b>Demo mode</b><small>Changes are saved in this browser.</small></div></div>
+      <div class="user-chip"><div class="avatar">SV</div><div><b>Store team</b><small>Local workspace</small></div><span class="more">•••</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+      <div class="breadcrumb">Workspace <span>/</span> <b id="pageName">Find a product</b></div>
+      <div class="topbar-right">
+        <span class="status-pill"><i></i> Demo inventory</span>
+        <label class="language-control"><span>Language</span><select id="language"><option value="en-IN">English</option><option value="kn-IN">ಕನ್ನಡ</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="te-IN">తెలుగు</option><option value="ml-IN">മലയാളം</option></select></label>
+        <button class="icon-button" id="soundToggle" aria-pressed="true" title="Toggle spoken answers">♫</button>
+      </div>
+    </header>
+
+    <section class="view active" id="view-search">
+      <div class="page-intro"><div><p class="eyebrow">PRODUCT DISCOVERY</p><h1>What can we help you<br class="desktop-break"> find today?</h1><p class="intro-copy">Search the store naturally. Type a product or ask using your voice.</p></div><div class="intro-art" aria-hidden="true"><div class="art-circle">⌕</div><span class="art-line"></span><span class="art-dot"></span></div></div>
+      <div class="search-panel">
+        <div class="search-heading"><div><span class="step-label">01 / SEARCH</span><h2>Ask ShopVoice</h2></div><span class="privacy-label">● Your demo data stays on this device</span></div>
+        <div class="search-box"><span class="search-symbol">⌕</span><input id="queryInput" type="search" placeholder="Try “blue shoes size 9” or “red saree”" autocomplete="off"><button id="clearSearch" class="clear-button" aria-label="Clear search">×</button><button id="searchButton" class="search-button">Find products <span>→</span></button></div>
+        <div class="search-tools"><div class="suggestion-label">TRY ASKING</div><div class="suggestions"><button data-query="red saree">Red saree</button><button data-query="shoes size 9">Shoes · size 9</button><button data-query="black kurti">Black kurti</button><button data-query="charger">Charger</button></div><div class="voice-actions"><button id="voiceButton" class="voice-button"><span class="mic-symbol">♩</span><span id="voiceLabel">Search by voice</span></button><span class="voice-hint" id="voiceHint">English · Kannada · Hindi and more</span></div></div>
+        <div id="voiceStatus" class="voice-status" hidden></div>
+      </div>
+      <div id="searchResults" class="results-area" aria-live="polite">
+        <div class="empty-state"><div class="empty-icon">⌕</div><h3>Your next find starts here</h3><p>Search by product, colour, category or size to see matching stock and its exact store location.</p></div>
+      </div>
+      <div class="trust-strip"><span>⌖ Aisle & shelf locations</span><span>▤ Live demo stock count</span><span>◉ Spoken search support</span></div>
+    </section>
+
+    <section class="view" id="view-inventory">
+      <div class="section-heading"><div><p class="eyebrow">STORE PRODUCTS</p><h1>Inventory</h1><p class="intro-copy">Browse the demo catalogue and check where each item is placed.</p></div><button class="button-primary" id="addFromInventory">＋ Add product</button></div>
+      <div class="inventory-toolbar"><div class="filter-search"><span>⌕</span><input id="inventorySearch" placeholder="Search products, colours or locations"></div><select id="categoryFilter"><option value="">All categories</option></select><select id="stockFilter"><option value="">All stock levels</option><option value="available">In stock</option><option value="low">Low stock (1–3)</option><option value="out">Out of stock</option></select><span class="result-count" id="inventoryCount"></span></div>
+      <div id="inventoryGrid" class="product-grid"></div>
+    </section>
+
+    <section class="view" id="view-manager">
+      <div class="section-heading"><div><p class="eyebrow">STORE PERFORMANCE</p><h1>Overview</h1><p class="intro-copy">A quick look at inventory health and customer searches.</p></div><button class="button-secondary" id="exportCsv">↓ Export inventory</button></div>
+      <div class="metric-grid">
+        <article class="metric-card"><span>Total products</span><b id="metricProducts">29</b><small>Across the demo catalogue</small><div class="metric-icon">▦</div></article>
+        <article class="metric-card"><span>Units in store</span><b id="metricUnits">0</b><small>Combined available quantity</small><div class="metric-icon">▤</div></article>
+        <article class="metric-card"><span>Low stock items</span><b id="metricLow">0</b><small>Three units or fewer</small><div class="metric-icon amber">!</div></article>
+        <article class="metric-card"><span>Searches this session</span><b id="metricSearches">0</b><small>On this browser</small><div class="metric-icon">⌕</div></article>
+      </div>
+      <div class="manager-columns"><article class="content-card"><div class="card-heading"><div><h2>Stock needs attention</h2><p>Items with three or fewer units remaining.</p></div><button class="text-button" data-goto="inventory">View inventory →</button></div><div id="lowStockList" class="attention-list"></div></article>
+      <article class="content-card"><div class="card-heading"><div><h2>Popular searches</h2><p>Most frequently searched terms in this session.</p></div></div><ol id="popularSearches" class="popular-list"><li>No searches yet.</li></ol></article></div>
+      <article class="content-card add-card" id="productFormCard"><div class="card-heading"><div><h2 id="formTitle">Add a product</h2><p>Add or update items in this browser's demo inventory.</p></div><span class="form-tag">INVENTORY</span></div>
+        <form id="productForm"><input type="hidden" id="editId"><div class="form-grid">
+          <label>Product name<input id="fName" required maxlength="60" placeholder="e.g. Cotton kurti"></label><label>Colour<input id="fColour" required maxlength="30" placeholder="e.g. navy blue"></label>
+          <label>Category<input id="fCategory" required maxlength="30" placeholder="e.g. Kurti"></label><label>Size / variant<input id="fSize" maxlength="20" placeholder="e.g. M, 9, Free"></label>
+          <label>Aisle<input id="fAisle" type="number" min="1" max="99" required placeholder="e.g. 4"></label><label>Shelf<input id="fShelf" required maxlength="12" placeholder="e.g. B"></label>
+          <label>Store stock<input id="fStock" type="number" min="0" max="99999" required placeholder="e.g. 12"></label><label>Price (₹)<input id="fPrice" type="number" min="0" step="1" required placeholder="e.g. 1299"></label>
+          <label>Backroom stock<input id="fBackroom" type="number" min="0" max="99999" placeholder="e.g. 5"></label>
+        </div><div class="form-actions"><button class="button-primary" type="submit" id="saveProduct">Add product</button><button class="button-secondary" type="button" id="cancelEdit" hidden>Cancel edit</button><span id="formMessage" role="status"></span></div></form>
+      </article>
+      <div class="manager-footer"><button class="text-button danger-text" id="resetDemo">Reset demo inventory</button><span>Reset restores the original sample products and clears this browser's demo activity.</span></div>
+    </section>
+
+    <section class="view" id="view-guide">
+      <div class="section-heading"><div><p class="eyebrow">GETTING STARTED</p><h1>How ShopVoice works</h1><p class="intro-copy">A simple way to help store teams locate products faster.</p></div></div>
+      <div class="guide-grid"><article class="guide-card"><span>01</span><h2>Ask naturally</h2><p>Type a product request or use your browser's speech recognition. You can include a colour, category or size.</p></article><article class="guide-card"><span>02</span><h2>Find a match</h2><p>ShopVoice normalises your words, checks product fields and ranks relevant catalogue records using local matching rules.</p></article><article class="guide-card"><span>03</span><h2>Go to the shelf</h2><p>Matching products show their aisle, shelf, store quantity, backroom quantity and price.</p></article><article class="guide-card"><span>04</span><h2>Keep stock updated</h2><p>Managers can add, edit, restock and remove products. The updated browser inventory is sent with each question so retrieval reflects the latest changes.</p></article></div>
+      <div class="notice-card"><b>About this prototype</b><p>This free prototype uses local, field-weighted catalogue retrieval and deterministic response templates. It does not call a paid AI API, download a language model or use embeddings. Adding, editing, restocking or removing a product updates the browser inventory used by the next query. Responses are assembled from retrieved product fields; they are not generated by an LLM. This is a demo catalogue, not a live POS/ERP feed or shared database.</p></div>
+    </section>
+    <footer class="footer"><span>ShopVoice <span class="footer-dot">·</span> P111 prototype</span><span>Built for a smoother in-store experience</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="confirmDialog" class="confirm-dialog"><form method="dialog"><h3 id="confirmTitle">Remove product?</h3><p id="confirmText">This action cannot be undone.</p><div class="dialog-actions"><button class="button-secondary" value="cancel">Cancel</button><button class="button-danger" id="confirmAction" value="confirm">Remove</button></div></form></dialog>
+<script src="app.js"></script>
+</body></html>

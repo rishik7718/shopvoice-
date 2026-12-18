@@ -1,0 +1,12 @@
+{
+  "name": "shopvoice-free-local-prototype",
+  "version": "7.1.0",
+  "private": true,
+  "description": "Free local retrieval-based voice and in-store inventory assistant prototype",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
