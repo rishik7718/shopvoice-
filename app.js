@@ -143,12 +143,10 @@ async function runSearch(raw){
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||`Request failed (${response.status})`);
    renderRagResult(query,data);
- }catch(error){
-   const local=searchProducts(query);
-   const notice=`<div class="rag-error"><b>Inventory assistant is temporarily unavailable</b><p>${escapeHTML(error.message||'Could not connect to the local inventory service.')}</p><small>You can still try the browser's basic catalogue search below. Check that the ShopVoice server is running.</small></div>`;
-   if(local.length){renderResults(query,local);root.insertAdjacentHTML('afterbegin',notice);}
-   else root.innerHTML=notice;
- }
+   }catch(error){
+    const local=searchProducts(query);
+    renderResults(query,local);
+  }
  finally{$('searchButton').disabled=false;}
 }
 function stopSpeech(){if(recognition&&listening){try{recognition.stop();}catch{}}}
